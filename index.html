@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>MyStar 승부차기 체험판</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #071427;
+      --navy-2: #10233d;
+      --navy-3: #1c3554;
+      --gold: #ffd166;
+      --mint: #5ed9c9;
+      --cream: #f8f4e7;
+      --muted: #9eb0c3;
+      --danger: #ff7168;
+      --panel: #0b1729;
+      --line: #263b56;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background:
+        radial-gradient(circle at 78% 14%, rgba(94, 217, 201, .08), transparent 34rem),
+        radial-gradient(circle at 12% 84%, rgba(255, 209, 102, .07), transparent 30rem),
+        #050c17;
+      color: var(--cream);
+      font-family: Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, select, input { font: inherit; }
+
+    button {
+      color: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1440px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) minmax(420px, 1fr);
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 26px 22px;
+      border-right: 1px solid rgba(158, 176, 195, .17);
+      background: rgba(7, 20, 39, .94);
+      backdrop-filter: blur(18px);
+    }
+
+    .eyebrow {
+      color: var(--mint);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0 7px;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -.04em;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .control-group {
+      padding: 17px 0;
+      border-top: 1px solid rgba(158, 176, 195, .14);
+    }
+
+    .group-title {
+      display: block;
+      margin-bottom: 11px;
+      color: #dfe9f4;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset {
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #101f34;
+      color: #b9c8d8;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .preset:hover, .preset:focus-visible { border-color: var(--mint); }
+    .preset.active {
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, .12);
+      color: var(--cream);
+      box-shadow: inset 0 0 0 1px rgba(255, 209, 102, .18);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .field-row, .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field-row label, .toggle-copy strong {
+      color: #dfe8f1;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .toggle-copy small {
+      display: block;
+      margin-top: 3px;
+      color: #8195aa;
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    select {
+      min-width: 112px;
+      height: 38px;
+      padding: 0 30px 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: #101f34;
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    select:focus-visible { border-color: var(--mint); }
+
+    .toggle-row {
+      min-height: 50px;
+      padding: 8px 0;
+    }
+
+    .toggle-copy { flex: 1; }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 25px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .switch span {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #3a4b61;
+      border-radius: 999px;
+      background: #16253a;
+      transition: .18s ease;
+    }
+
+    .switch span::after {
+      content: "";
+      position: absolute;
+      width: 17px;
+      height: 17px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #8294a7;
+      transition: .18s ease;
+    }
+
+    .switch input:checked + span {
+      border-color: var(--mint);
+      background: rgba(94, 217, 201, .18);
+    }
+
+    .switch input:checked + span::after {
+      transform: translateX(19px);
+      background: var(--mint);
+    }
+
+    .switch input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    .reset {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      background: #243a57;
+      color: #f4f7fb;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .reset:hover { background: #2d496d; }
+
+    .prompt-box {
+      margin-top: 8px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #050d19;
+    }
+
+    #prompt {
+      min-height: 82px;
+      margin: 0;
+      color: #b9c7d7;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .copy {
+      width: 100%;
+      min-height: 38px;
+      margin-top: 10px;
+      border-radius: 9px;
+      background: var(--gold);
+      color: #101725;
+      font-size: 11px;
+      font-weight: 950;
+    }
+
+    .preview-area {
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      padding: 26px;
+    }
+
+    .phone-wrap {
+      width: min(440px, 100%);
+    }
+
+    .preview-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      color: #9eb0c3;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 14px var(--mint);
+    }
+
+    .phone {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #304764;
+      border-radius: 32px;
+      background: var(--navy);
+      box-shadow: 0 26px 80px rgba(0, 0, 0, .48);
+    }
+
+    .game-header {
+      min-height: 88px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px 13px;
+      border-bottom: 1px solid #35516f;
+      background: linear-gradient(180deg, #17304f, #0d213a);
+    }
+
+    .game-copy { flex: 1; min-width: 0; }
+
+    .game-title {
+      margin: 0;
+      color: white;
+      font-size: 21px;
+      font-weight: 950;
+      letter-spacing: -.04em;
+    }
+
+    .game-sub {
+      margin-top: 4px;
+      color: #a9ede4;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .score-box {
+      min-width: 84px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid #7089a5;
+      background: rgba(4, 13, 25, .68);
+    }
+
+    .score-box span {
+      min-width: 44px;
+      padding: 9px 6px;
+      text-align: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .score-box span:first-child {
+      color: var(--gold);
+      border-right: 1px solid #7089a5;
+    }
+
+    .attempts {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #09182b;
+    }
+
+    .attempt {
+      width: 34px;
+      height: 5px;
+      border-radius: 99px;
+      background: #263c58;
+      transition: .2s ease;
+    }
+
+    .attempt.current { background: var(--mint); box-shadow: 0 0 11px rgba(94, 217, 201, .45); }
+    .attempt.goal { background: var(--gold); }
+    .attempt.save { background: var(--danger); }
+
+    .stage {
+      position: relative;
+      aspect-ratio: 720 / 1040;
+      overflow: hidden;
+      background: #07111e;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--gold);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: linear-gradient(180deg, rgba(4, 12, 23, .28), rgba(4, 12, 23, .82));
+      z-index: 3;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay-card {
+      width: min(310px, 88%);
+      padding: 22px 20px;
+      border: 1px solid #3d5878;
+      border-radius: 21px;
+      background: rgba(7, 20, 39, .95);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
+    }
+
+    .ball-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      background: white;
+      color: #101725;
+      font-size: 27px;
+    }
+
+    .overlay h2 {
+      margin: 0;
+      color: white;
+      font-size: 20px;
+      letter-spacing: -.04em;
+    }
+
+    .overlay p {
+      margin: 9px 0 17px;
+      color: #b2c2d2;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .primary {
+      width: 100%;
+      min-height: 47px;
+      border-radius: 13px;
+      background: var(--gold);
+      color: #111827;
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    .instruction {
+      min-height: 71px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 15px;
+      border-top: 1px solid #1e3654;
+      background: #08172a;
+    }
+
+    .instruction-main { flex: 1; }
+
+    #status {
+      display: block;
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    #hint {
+      display: block;
+      min-height: 16px;
+      margin-top: 4px;
+      color: var(--mint);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .next {
+      min-width: 86px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 950;
+    }
+
+    .next[hidden] { display: none; }
+
+    .footnote {
+      margin: 11px 4px 0;
+      color: #76899f;
+      font-size: 9px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .shell { display: flex; flex-direction: column; }
+      .preview-area { order: 1; padding: 12px; }
+      .controls {
+        position: static;
+        order: 2;
+        width: 100%;
+        height: auto;
+        border-top: 1px solid rgba(158, 176, 195, .17);
+        border-right: 0;
+      }
+      .phone-wrap { width: min(430px, 100%); }
+      .phone { border-radius: 23px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="controls">
+      <div class="eyebrow">MYSTAR · PLAYTEST</div>
+      <h1>승부차기 체험 설정</h1>
+      <p class="intro">오른쪽 화면에서 공을 누른 채 골대로 밀어 차세요. 앱에 넣기 전 조작감과 난이도만 확인하는 독립 체험판입니다.</p>
+
+      <section class="control-group">
+        <span class="group-title">빠른 설정</span>
+        <div class="presets">
+          <button class="preset active" data-preset="kid">아이 추천</button>
+          <button class="preset" data-preset="simple">아주 쉬움</button>
+          <button class="preset" data-preset="match">경기 느낌</button>
+          <button class="preset" data-preset="challenge">도전</button>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <span class="group-title">조작과 난이도</span>
+        <div class="field">
+          <div class="field-row">
+            <label for="difficulty">골키퍼 반응</label>
+            <select id="difficulty">
+              <option value="easy">쉬움</option>
+              <option value="normal">보통</option>
+              <option value="hard">빠름</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>슛 궤적 표시</strong>
+              <small>끌고 있는 동안 도착 위치를 보여줍니다.</small>
+            </div>
+            <label class="switch"><input id="guide" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>골키퍼 힌트</strong>
+              <small>차기 전에 몸이 기우는 방향을 보여줍니다.</small>
+            </div>
+            <label class="switch"><input id="tell" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>곡선 슛</strong>
+              <small>손가락 경로가 휘면 공도 살짝 휘어집니다.</small>
+            </div>
+            <label class="switch"><input id="curve" type="checkbox" checked /><span></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <button id="reset" class="reset">5번 다시 차기</button>
+      </section>
+
+      <section class="control-group">
+        <span class="group-title">체험 후 전달할 의견</span>
+        <div class="prompt-box">
+          <p id="prompt"></p>
+          <button id="copy" class="copy">의견 문장 복사</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="preview-area">
+      <div class="phone-wrap">
+        <div class="preview-label">
+          <span class="live-dot">직접 조작 가능</span>
+          <span>마우스·터치 지원</span>
+        </div>
+
+        <div class="phone">
+          <header class="game-header">
+            <div class="game-copy">
+              <p class="game-title">승부차기 · 공격수</p>
+              <div class="game-sub">5번의 승부차기 · 성공 1회당 1P</div>
+            </div>
+            <div class="score-box" aria-label="시도 횟수와 골 수">
+              <span id="shotCount">1 / 5</span>
+              <span id="goalCount">0골</span>
+            </div>
+          </header>
+
+          <div id="attempts" class="attempts" aria-label="승부차기 결과"></div>
+
+          <div class="stage">
+            <canvas id="game" width="720" height="1040" tabindex="0" aria-label="승부차기 체험 화면. 공에서 골대 방향으로 드래그하세요."></canvas>
+            <div id="overlay" class="overlay">
+              <div class="overlay-card">
+                <div class="ball-icon">⚽</div>
+                <h2 id="overlayTitle">직접 차보세요</h2>
+                <p id="overlayText">공을 누르고 골대 원하는 곳으로 밀어 올린 뒤 손을 떼면 슛합니다. 다섯 번의 조작감을 확인해 주세요.</p>
+                <button id="start" class="primary">체험 시작</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="instruction">
+            <div class="instruction-main">
+              <strong id="status">공에서 골대로 밀어 차세요</strong>
+              <span id="hint">골키퍼 움직임을 보고 반대편을 노려보세요.</span>
+            </div>
+            <button id="next" class="next" hidden>다음 슛</button>
+          </div>
+        </div>
+
+        <p class="footnote">이 파일은 조작감 확인용입니다. 서버 저장·포인트 지급·앱 데이터 변경은 일어나지 않습니다.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULTS = Object.freeze({
+      preset: "kid",
+      difficulty: "easy",
+      guide: true,
+      tell: true,
+      curve: true
+    });
+
+    const state = {
+      ...DEFAULTS,
+      running: false,
+      dragging: false,
+      animating: false,
+      shotIndex: 0,
+      goals: 0,
+      results: [],
+      path: [],
+      ball: { x: 360, y: 865 },
+      keeperPlan: 0,
+      keeperDive: 0,
+      keeperProgress: 0,
+      flight: null,
+      resultLabel: "",
+      flash: 0
+    };
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayText = document.getElementById("overlayText");
+    const startButton = document.getElementById("start");
+    const nextButton = document.getElementById("next");
+    const statusEl = document.getElementById("status");
+    const hintEl = document.getElementById("hint");
+    const shotCountEl = document.getElementById("shotCount");
+    const goalCountEl = document.getElementById("goalCount");
+    const attemptsEl = document.getElementById("attempts");
+    const difficultyEl = document.getElementById("difficulty");
+    const guideEl = document.getElementById("guide");
+    const tellEl = document.getElementById("tell");
+    const curveEl = document.getElementById("curve");
+    const promptEl = document.getElementById("prompt");
+    const copyButton = document.getElementById("copy");
+
+    const GOAL = Object.freeze({ left: 88, right: 632, top: 170, bottom: 482 });
+    const BALL_START = Object.freeze({ x: 360, y: 865 });
+
+    function randomDirection() {
+      return [-1, 0, 1][Math.floor(Math.random() * 3)];
+    }
+
+    function directionName(direction) {
+      return direction < 0 ? "왼쪽" : direction > 0 ? "오른쪽" : "가운데";
+    }
+
+    function prepareShot() {
+      state.dragging = false;
+      state.animating = false;
+      state.path = [];
+      state.ball = { ...BALL_START };
+      state.flight = null;
+      state.keeperProgress = 0;
+      state.keeperDive = 0;
+      state.keeperPlan = randomDirection();
+      state.resultLabel = "";
+      state.flash = 0;
+      nextButton.hidden = true;
+      statusEl.textContent = "공에서 골대로 밀어 차세요";
+      hintEl.textContent = state.tell
+        ? `골키퍼가 ${directionName(state.keeperPlan)} 쪽으로 몸을 싣고 있어요.`
+        : "슛 방향과 세기를 한 번의 동작으로 정해보세요.";
+      updateHud();
+    }
+
+    function startGame() {
+      state.running = true;
+      state.shotIndex = 0;
+      state.goals = 0;
+      state.results = [];
+      overlay.classList.add("hidden");
+      prepareShot();
+      canvas.focus();
+    }
+
+    function finishGame() {
+      state.running = false;
+      overlayTitle.textContent = `${state.goals}골 성공`;
+      overlayText.textContent = `5번 중 ${state.goals}번 넣었습니다. 설정을 바꿔 다시 차보거나 이 조작감이 괜찮은지 의견을 알려주세요.`;
+      startButton.textContent = "다시 5번 차기";
+      overlay.classList.remove("hidden");
+    }
+
+    function updateHud() {
+      shotCountEl.textContent = `${Math.min(state.shotIndex + 1, 5)} / 5`;
+      goalCountEl.textContent = `${state.goals}골`;
+      attemptsEl.innerHTML = "";
+      for (let index = 0; index < 5; index += 1) {
+        const marker = document.createElement("span");
+        marker.className = "attempt";
+        if (state.results[index] === "goal") marker.classList.add("goal");
+        else if (state.results[index]) marker.classList.add("save");
+        else if (index === state.shotIndex && state.running) marker.classList.add("current");
+        attemptsEl.appendChild(marker);
+      }
+    }
+
+    function canvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * (canvas.width / rect.width),
+        y: (event.clientY - rect.top) * (canvas.height / rect.height),
+        time: performance.now()
+      };
+    }
+
+    function isNearBall(point) {
+      return Math.hypot(point.x - BALL_START.x, point.y - BALL_START.y) < 94;
+    }
+
+    function predictedTarget(path = state.path) {
+      if (path.length < 2) return { x: BALL_START.x, y: BALL_START.y, curve: 0, strength: 0 };
+      const first = path[0];
+      const last = path[path.length - 1];
+      const dx = last.x - first.x;
+      const dy = last.y - first.y;
+      const distance = Math.hypot(dx, dy);
+      let curve = 0;
+
+      if (state.curve && path.length > 2) {
+        const middle = path[Math.floor(path.length / 2)];
+        const linearMiddleX = first.x + dx * .5;
+        curve = Math.max(-115, Math.min(115, (middle.x - linearMiddleX) * 1.6));
+      }
+
+      return {
+        x: BALL_START.x + dx * 1.42 + curve * .42,
+        y: BALL_START.y + dy * 1.62,
+        curve,
+        strength: Math.max(0, Math.min(1, distance / 360))
+      };
+    }
+
+    function targetZone(target) {
+      if (target.x < 285) return -1;
+      if (target.x > 435) return 1;
+      return 0;
+    }
+
+    function insideGoal(target) {
+      return target.x > GOAL.left + 7
+        && target.x < GOAL.right - 7
+        && target.y > GOAL.top + 7
+        && target.y < GOAL.bottom - 8;
+    }
+
+    function decideKeeperDive(target) {
+      const targetDirection = targetZone(target);
+      if (state.difficulty === "easy") return state.keeperPlan;
+      if (state.difficulty === "normal") {
+        return Math.random() < .72 ? state.keeperPlan : randomDirection();
+      }
+      return Math.random() < .62 ? targetDirection : randomDirection();
+    }
+
+    function commitShot() {
+      if (state.path.length < 2 || state.animating) return;
+      const first = state.path[0];
+      const last = state.path[state.path.length - 1];
+      const swipeDistance = Math.hypot(last.x - first.x, last.y - first.y);
+      if (swipeDistance < 76 || last.y >= first.y - 42) {
+        state.dragging = false;
+        state.path = [];
+        statusEl.textContent = "조금 더 위로 밀어 차세요";
+        hintEl.textContent = "공을 누른 뒤 골대까지 한 번에 올려보세요.";
+        return;
+      }
+
+      const rawTarget = predictedTarget();
+      const target = {
+        x: Math.max(-60, Math.min(780, rawTarget.x)),
+        y: Math.max(105, Math.min(610, rawTarget.y)),
+        curve: rawTarget.curve,
+        strength: rawTarget.strength
+      };
+
+      state.dragging = false;
+      state.animating = true;
+      state.keeperDive = decideKeeperDive(target);
+      state.flight = {
+        from: { ...BALL_START },
+        to: target,
+        control: {
+          x: (BALL_START.x + target.x) * .5 + target.curve,
+          y: Math.min(BALL_START.y, target.y) - 80
+        },
+        startedAt: performance.now(),
+        duration: 670 - Math.round(target.strength * 150)
+      };
+      statusEl.textContent = "슛!";
+      hintEl.textContent = "";
+    }
+
+    function resolveShot() {
+      const target = state.flight.to;
+      const inGoal = insideGoal(target);
+      const keeperX = state.keeperDive < 0 ? 218 : state.keeperDive > 0 ? 502 : 360;
+      const keeperY = target.y < 315 ? 285 : 370;
+      const reach = state.difficulty === "hard" ? 112 : state.difficulty === "normal" ? 96 : 83;
+      const saved = inGoal && Math.hypot(target.x - keeperX, target.y - keeperY) < reach;
+      const goal = inGoal && !saved;
+
+      state.results[state.shotIndex] = goal ? "goal" : saved ? "save" : "miss";
+      if (goal) state.goals += 1;
+      state.animating = false;
+      state.flash = 1;
+      state.resultLabel = goal ? "골!" : saved ? "골키퍼 선방" : "골대 밖";
+      statusEl.textContent = goal ? "골! +1" : saved ? "골키퍼가 막았어요" : "조금 벗어났어요";
+      hintEl.textContent = goal
+        ? "좋은 방향이었어요."
+        : saved
+          ? "골키퍼가 기운 반대쪽을 노려보세요."
+          : "스와이프 끝점을 골대 안쪽에 두세요.";
+      nextButton.textContent = state.shotIndex === 4 ? "결과 보기" : "다음 슛";
+      nextButton.hidden = false;
+      updateHud();
+    }
+
+    function nextShot() {
+      if (state.shotIndex >= 4) {
+        finishGame();
+        return;
+      }
+      state.shotIndex += 1;
+      prepareShot();
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!state.running || state.animating || state.results[state.shotIndex]) return;
+      const point = canvasPoint(event);
+      if (!isNearBall(point)) {
+        statusEl.textContent = "먼저 공을 눌러주세요";
+        hintEl.textContent = "공에서 시작한 스와이프만 슛으로 인정합니다.";
+        return;
+      }
+      canvas.setPointerCapture(event.pointerId);
+      state.dragging = true;
+      state.path = [point];
+      statusEl.textContent = "원하는 곳까지 밀고 손을 떼세요";
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!state.dragging) return;
+      const point = canvasPoint(event);
+      const previous = state.path[state.path.length - 1];
+      if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 5) {
+        state.path.push(point);
+        if (state.path.length > 40) state.path.shift();
+      }
+    });
+
+    canvas.addEventListener("pointerup", (event) => {
+      if (!state.dragging) return;
+      state.path.push(canvasPoint(event));
+      commitShot();
+    });
+
+    canvas.addEventListener("pointercancel", () => {
+      state.dragging = false;
+      state.path = [];
+    });
+
+    function drawBackground() {
+      const sky = ctx.createLinearGradient(0, 0, 0, 560);
+      sky.addColorStop(0, "#020812");
+      sky.addColorStop(.62, "#0a1b2d");
+      sky.addColorStop(1, "#123348");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 720, 560);
+
+      ctx.fillStyle = "#091321";
+      ctx.fillRect(0, 225, 720, 150);
+
+      for (let row = 0; row < 4; row += 1) {
+        for (let x = 18; x < 720; x += 19) {
+          const tone = (x + row * 31) % 5;
+          ctx.fillStyle = tone === 0 ? "rgba(255,209,102,.5)" : tone === 1 ? "rgba(94,217,201,.36)" : "rgba(210,226,240,.22)";
+          ctx.fillRect(x, 245 + row * 24, 3, 3);
+        }
+      }
+
+      const field = ctx.createLinearGradient(0, 355, 0, 1040);
+      field.addColorStop(0, "#12694c");
+      field.addColorStop(1, "#06412f");
+      ctx.fillStyle = field;
+      ctx.fillRect(0, 355, 720, 685);
+
+      for (let stripe = 0; stripe < 8; stripe += 1) {
+        ctx.fillStyle = stripe % 2 ? "rgba(255,255,255,.018)" : "rgba(0,0,0,.035)";
+        ctx.beginPath();
+        ctx.moveTo(stripe * 90, 355);
+        ctx.lineTo((stripe + 1) * 90, 355);
+        ctx.lineTo((stripe + 1) * 120, 1040);
+        ctx.lineTo(stripe * 120 - 10, 1040);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "rgba(235,246,238,.55)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 548);
+      ctx.lineTo(720, 548);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(235,246,238,.35)";
+      ctx.beginPath();
+      ctx.ellipse(360, 915, 90, 28, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawFloodlight(50, 90);
+      drawFloodlight(670, 90);
+    }
+
+    function drawFloodlight(x, y) {
+      const glow = ctx.createRadialGradient(x, y, 1, x, y, 78);
+      glow.addColorStop(0, "rgba(255,249,211,.55)");
+      glow.addColorStop(1, "rgba(255,249,211,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - 80, y - 80, 160, 160);
+      ctx.fillStyle = "rgba(255,249,222,.86)";
+      for (let row = 0; row < 3; row += 1) {
+        for (let column = 0; column < 3; column += 1) {
+          ctx.beginPath();
+          ctx.arc(x + (column - 1) * 13, y + (row - 1) * 13, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawGoal() {
+      const left = GOAL.left;
+      const right = GOAL.right;
+      const top = GOAL.top;
+      const bottom = GOAL.bottom;
+
+      ctx.fillStyle = "rgba(4,26,31,.48)";
+      ctx.fillRect(left, top, right - left, bottom - top);
+
+      ctx.strokeStyle = "rgba(226,241,237,.28)";
+      ctx.lineWidth = 1.4;
+      for (let x = left + 28; x < right; x += 34) {
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.stroke();
+      }
+      for (let y = top + 28; y < bottom; y += 32) {
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#f8f4e7";
+      ctx.lineWidth = 15;
+      ctx.lineJoin = "round";
+      ctx.strokeRect(left, top, right - left, bottom - top);
+      ctx.strokeStyle = "rgba(0,0,0,.22)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(left + 7, top + 7, right - left - 14, bottom - top - 14);
+    }
+
+    function drawKeeper() {
+      const tellLean = state.tell && !state.animating && !state.results[state.shotIndex] ? state.keeperPlan * 7 : 0;
+      const progress = state.keeperProgress;
+      const diveX = state.keeperDive * progress * 145;
+      const diveY = -Math.sin(progress * Math.PI) * 35;
+      const x = 360 + diveX + tellLean;
+      const y = 405 + diveY;
+      const tilt = state.animating ? state.keeperDive * progress * .68 : tellLean * .012;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.shadowColor = "rgba(0,0,0,.28)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 12;
+
+      ctx.strokeStyle = "#172a49";
+      ctx.lineWidth = 30;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-25, 62);
+      ctx.lineTo(-50, 130);
+      ctx.moveTo(25, 62);
+      ctx.lineTo(50, 130);
+      ctx.stroke();
+
+      ctx.fillStyle = "#19345c";
+      roundRect(-52, -45, 104, 125, 28);
+      ctx.fill();
+      ctx.fillStyle = "#dfe8ef";
+      ctx.font = "900 32px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("1", 0, 30);
+
+      ctx.strokeStyle = "#19345c";
+      ctx.lineWidth = 28;
+      ctx.beginPath();
+      ctx.moveTo(-42, -16);
+      ctx.lineTo(-92 - state.keeperDive * progress * 30, 28);
+      ctx.moveTo(42, -16);
+      ctx.lineTo(92 - state.keeperDive * progress * 30, 28);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f3f6f7";
+      ctx.beginPath();
+      ctx.arc(-96 - state.keeperDive * progress * 30, 31, 15, 0, Math.PI * 2);
+      ctx.arc(96 - state.keeperDive * progress * 30, 31, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#d1a27f";
+      ctx.beginPath();
+      ctx.arc(0, -80, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#101826";
+      ctx.beginPath();
+      ctx.arc(0, -89, 35, Math.PI, Math.PI * 2);
+      ctx.lineTo(34, -76);
+      ctx.lineTo(-34, -76);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+
+      if (state.tell && !state.animating && !state.results[state.shotIndex]) {
+        const arrowX = 360 + state.keeperPlan * 72;
+        ctx.fillStyle = "rgba(94,217,201,.88)";
+        ctx.beginPath();
+        if (state.keeperPlan < 0) {
+          ctx.moveTo(arrowX - 13, 503);
+          ctx.lineTo(arrowX + 8, 491);
+          ctx.lineTo(arrowX + 8, 515);
+        } else if (state.keeperPlan > 0) {
+          ctx.moveTo(arrowX + 13, 503);
+          ctx.lineTo(arrowX - 8, 491);
+          ctx.lineTo(arrowX - 8, 515);
+        } else {
+          ctx.moveTo(arrowX, 487);
+          ctx.lineTo(arrowX - 12, 508);
+          ctx.lineTo(arrowX + 12, 508);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawStriker() {
+      ctx.save();
+      ctx.translate(180, 820);
+      ctx.rotate(-.12);
+      ctx.shadowColor = "rgba(0,0,0,.32)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 18;
+
+      ctx.strokeStyle = "#df2f40";
+      ctx.lineWidth = 38;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-18, 92);
+      ctx.lineTo(-58, 176);
+      ctx.moveTo(18, 92);
+      ctx.lineTo(62, 174);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f1c39f";
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(-45, 0);
+      ctx.lineTo(-78, 78);
+      ctx.moveTo(45, 0);
+      ctx.lineTo(82, 58);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e43b49";
+      roundRect(-57, -32, 114, 143, 28);
+      ctx.fill();
+      ctx.fillStyle = "#fff5e6";
+      ctx.font = "900 36px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("10", 0, 55);
+
+      ctx.fillStyle = "#d7a37e";
+      ctx.beginPath();
+      ctx.arc(-4, -70, 38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#101722";
+      ctx.beginPath();
+      ctx.arc(-4, -82, 39, Math.PI, Math.PI * 2);
+      ctx.lineTo(35, -68);
+      ctx.lineTo(-43, -68);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(-40, -78, 13, 29);
+
+      ctx.fillStyle = "#172a58";
+      ctx.beginPath();
+      ctx.ellipse(-62, 184, 36, 14, -.18, 0, Math.PI * 2);
+      ctx.ellipse(67, 181, 36, 14, .18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function roundRect(x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function drawBall(x, y, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = "rgba(0,0,0,.45)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = "#fafafa";
+      ctx.strokeStyle = "#d5dce4";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = "#17202d";
+      ctx.beginPath();
+      for (let index = 0; index < 5; index += 1) {
+        const angle = -Math.PI / 2 + index * Math.PI * 2 / 5;
+        const px = Math.cos(angle) * 13;
+        const py = Math.sin(angle) * 13;
+        if (index === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#66717f";
+      ctx.lineWidth = 2;
+      for (let index = 0; index < 5; index += 1) {
+        const angle = -Math.PI / 2 + index * Math.PI * 2 / 5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * 13, Math.sin(angle) * 13);
+        ctx.lineTo(Math.cos(angle) * 33, Math.sin(angle) * 33);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTrajectory() {
+      if (!state.dragging || state.path.length < 2 || !state.guide) return;
+      const target = predictedTarget();
+      const control = {
+        x: (BALL_START.x + target.x) * .5 + target.curve,
+        y: Math.min(BALL_START.y, target.y) - 80
+      };
+      const gradient = ctx.createLinearGradient(BALL_START.x, BALL_START.y, target.x, target.y);
+      gradient.addColorStop(0, "#ffd166");
+      gradient.addColorStop(1, "#5ed9c9");
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.shadowColor = "rgba(94,217,201,.55)";
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.moveTo(BALL_START.x, BALL_START.y);
+      ctx.quadraticCurveTo(control.x, control.y, target.x, target.y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      drawStar(target.x, target.y, 15, "#fff6c7");
+    }
+
+    function drawStar(x, y, radius, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      for (let point = 0; point < 10; point += 1) {
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const distance = point % 2 ? radius * .35 : radius;
+        const px = Math.cos(angle) * distance;
+        const py = Math.sin(angle) * distance;
+        if (point === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawResult() {
+      if (!state.resultLabel) return;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = "950 66px system-ui";
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "rgba(4,12,23,.76)";
+      ctx.strokeText(state.resultLabel, 360, 610);
+      ctx.fillStyle = state.results[state.shotIndex] === "goal" ? "#ffd166" : "#f8f4e7";
+      ctx.fillText(state.resultLabel, 360, 610);
+      ctx.restore();
+    }
+
+    function updateAnimation(now) {
+      if (!state.animating || !state.flight) return;
+      const progress = Math.max(0, Math.min(1, (now - state.flight.startedAt) / state.flight.duration));
+      const inverse = 1 - progress;
+      const { from, control, to } = state.flight;
+      state.ball.x = inverse * inverse * from.x + 2 * inverse * progress * control.x + progress * progress * to.x;
+      state.ball.y = inverse * inverse * from.y + 2 * inverse * progress * control.y + progress * progress * to.y;
+      state.keeperProgress = Math.min(1, progress * 1.25);
+      if (progress >= 1) resolveShot();
+    }
+
+    function draw(now) {
+      updateAnimation(now);
+      drawBackground();
+      drawGoal();
+      drawKeeper();
+      drawStriker();
+      drawTrajectory();
+      const ballScale = state.animating ? Math.max(.46, 1 - state.keeperProgress * .5) : 1;
+      drawBall(state.ball.x, state.ball.y, ballScale);
+      drawResult();
+
+      if (state.flash > 0) {
+        state.flash = Math.max(0, state.flash - .035);
+        ctx.fillStyle = `rgba(255,255,255,${state.flash * .12})`;
+        ctx.fillRect(0, 0, 720, 1040);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    const PRESETS = Object.freeze({
+      kid: { difficulty: "easy", guide: true, tell: true, curve: true },
+      simple: { difficulty: "easy", guide: true, tell: true, curve: false },
+      match: { difficulty: "normal", guide: true, tell: true, curve: true },
+      challenge: { difficulty: "hard", guide: false, tell: false, curve: true }
+    });
+
+    function applyPreset(name) {
+      const preset = PRESETS[name] || PRESETS.kid;
+      state.preset = name;
+      state.difficulty = preset.difficulty;
+      state.guide = preset.guide;
+      state.tell = preset.tell;
+      state.curve = preset.curve;
+      difficultyEl.value = state.difficulty;
+      guideEl.checked = state.guide;
+      tellEl.checked = state.tell;
+      curveEl.checked = state.curve;
+      document.querySelectorAll(".preset").forEach((button) => {
+        button.classList.toggle("active", button.dataset.preset === name);
+      });
+      if (state.running && !state.animating) prepareShot();
+      updatePrompt();
+    }
+
+    function markCustom() {
+      state.preset = "custom";
+      document.querySelectorAll(".preset").forEach((button) => button.classList.remove("active"));
+      updatePrompt();
+    }
+
+    function updatePrompt() {
+      const parts = [];
+      if (state.difficulty === "easy") parts.push("골키퍼 반응은 쉬운 수준");
+      else if (state.difficulty === "normal") parts.push("골키퍼 반응은 보통 수준");
+      else parts.push("골키퍼 반응은 빠른 수준");
+      parts.push(state.guide ? "끌고 있는 동안 별빛 슛 궤적을 표시" : "슛 궤적은 숨김");
+      parts.push(state.tell ? "차기 전에 골키퍼가 움직일 방향을 몸짓으로 알려줌" : "골키퍼 사전 힌트는 없음");
+      parts.push(state.curve ? "휘어진 스와이프는 곡선 슛으로 반영" : "모든 슛은 직선으로 처리");
+      promptEl.textContent = `패널티킥 게임은 ${parts.join(", ")}하는 조작감으로 만들어 주세요. 공에서 시작해 골대로 한 번 밀어 차고, 총 5번 중 성공 횟수만 점수로 계산합니다.`;
+    }
+
+    document.querySelectorAll(".preset").forEach((button) => {
+      button.addEventListener("click", () => applyPreset(button.dataset.preset));
+    });
+
+    difficultyEl.addEventListener("change", () => {
+      state.difficulty = difficultyEl.value;
+      markCustom();
+    });
+    guideEl.addEventListener("change", () => {
+      state.guide = guideEl.checked;
+      markCustom();
+    });
+    tellEl.addEventListener("change", () => {
+      state.tell = tellEl.checked;
+      markCustom();
+      if (state.running && !state.animating && !state.results[state.shotIndex]) prepareShot();
+    });
+    curveEl.addEventListener("change", () => {
+      state.curve = curveEl.checked;
+      markCustom();
+    });
+
+    startButton.addEventListener("click", startGame);
+    nextButton.addEventListener("click", nextShot);
+    document.getElementById("reset").addEventListener("click", startGame);
+
+    copyButton.addEventListener("click", async () => {
+      const promptText = promptEl.textContent;
+      try {
+        await navigator.clipboard.writeText(promptText);
+        copyButton.textContent = "복사됨";
+      } catch {
+        const fallback = document.createElement("textarea");
+        fallback.value = promptText;
+        fallback.setAttribute("readonly", "");
+        fallback.style.position = "fixed";
+        fallback.style.opacity = "0";
+        document.body.appendChild(fallback);
+        fallback.select();
+        const copied = document.execCommand("copy");
+        fallback.remove();
+
+        if (copied) {
+          copyButton.textContent = "복사됨";
+        } else {
+          const range = document.createRange();
+          range.selectNodeContents(promptEl);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copyButton.textContent = "선택됨 · Ctrl+C";
+        }
+      }
+      setTimeout(() => { copyButton.textContent = "의견 문장 복사"; }, 1800);
+    });
+
+    applyPreset("kid");
+    updateHud();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
